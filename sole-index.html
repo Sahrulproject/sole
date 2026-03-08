@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SOLÉ — Premium Footwear</title>
+  <link rel="stylesheet" href="sole-style.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+</head>
+<body>
+
+<!-- ─── PRELOADER ─── -->
+<div id="preloader">
+  <div class="pre-logo">SOLÉ</div>
+  <div class="pre-bar"><div class="pre-fill"></div></div>
+</div>
+
+<!-- ─── CURSOR ─── -->
+<div id="cursor"></div>
+<div id="cursor-dot"></div>
+
+<!-- ─── TOAST ─── -->
+<div id="toast-wrap"></div>
+
+<!-- ─── NOTIFICATION BADGE ─── -->
+
+<!-- ════════════════════════════════════
+     MODALS
+════════════════════════════════════ -->
+
+<!-- Login/Register Modal -->
+<div id="modal-auth" class="modal-backdrop">
+  <div class="modal-card auth-card">
+    <button class="modal-close" onclick="closeModal('modal-auth')"><i class="fas fa-xmark"></i></button>
+    <div class="auth-tabs">
+      <button class="atab active" onclick="switchAuth('login',this)" data-i18n="login">Masuk</button>
+      <button class="atab" onclick="switchAuth('register',this)" data-i18n="register">Daftar</button>
+    </div>
+
+    <div id="auth-login">
+      <p class="auth-welcome" data-i18n="welcome_back">Selamat datang kembali</p>
+      <div class="field-group">
+        <label data-i18n="email">Email</label>
+        <input type="email" id="l-email" placeholder="email@kamu.com"/>
+      </div>
+      <div class="field-group">
+        <label data-i18n="password">Kata Sandi</label>
+        <div class="pw-wrap">
+          <input type="password" id="l-pass" placeholder="••••••••"/>
+          <button class="pw-eye" onclick="togglePw('l-pass',this)"><i class="fas fa-eye-slash"></i></button>
+        </div>
+      </div>
+      <a href="#" class="forgot" data-i18n="forgot_pass">Lupa kata sandi?</a>
+      <button class="btn-solid full-w mt-16" onclick="doLogin()" data-i18n="btn_login">Masuk</button>
+      <div class="divider"><span data-i18n="or">atau</span></div>
+      <button class="btn-social"><i class="fab fa-google"></i> <span data-i18n="google_login">Lanjutkan dengan Google</span></button>
+    </div>
+
+    <div id="auth-register" class="hidden">
+      <p class="auth-welcome" data-i18n="create_acc">Buat akun baru</p>
+      <div class="field-group">
+        <label data-i18n="fullname">Nama Lengkap</label>
+        <input type="text" id="r-name" placeholder="Nama kamu"/>
+      </div>
+      <div class="field-group">
+        <label data-i18n="email">Email</label>
+        <input type="email" id="r-email" placeholder="email@kamu.com"/>
+      </div>
+      <div class="field-group">
+        <label data-i18n="password">Kata Sandi</label>
+        <div class="pw-wrap">
+          <input type="password" id="r-pass" placeholder="Min. 8 karakter"/>
+          <button class="pw-eye" onclick="togglePw('r-pass',this)"><i class="fas fa-eye-slash"></i></button>
+        </div>
+      </div>
+      <button class="btn-solid full-w mt-16" onclick="doRegister()" data-i18n="btn_register">Buat Akun</button>
+    </div>
+  </div>
+</div>
+
+<!-- Cart Drawer -->
+<div id="cart-backdrop" class="drawer-backdrop" onclick="closeCart()"></div>
+<aside id="cart-drawer">
+  <div class="drawer-head">
+    <h3 data-i18n="cart_title">Keranjang</h3>
+    <button onclick="closeCart()"><i class="fas fa-xmark"></i></button>
+  </div>
+  <div id="cart-items" class="cart-items"></div>
+  <div id="cart-empty" class="cart-empty">
+    <i class="fas fa-bag-shopping"></i>
+    <p data-i18n="cart_empty">Keranjang masih kosong</p>
+  </div>
+  <div id="cart-footer" class="cart-footer hidden">
+    <div class="cart-subtotal">
+      <span data-i18n="subtotal">Subtotal</span>
+      <span id="cart-total-price">Rp 0</span>
+    </div>
+    <div class="shipping-opts">
+      <p class="ship-label" data-i18n="shipping">Pengiriman</p>
+      <label class="ship-opt"><input type="radio" name="ship" value="15000" checked onchange="updateShip(this)"/> <span>JNE REG <em>Rp 15.000</em></span></label>
+      <label class="ship-opt"><input type="radio" name="ship" value="25000" onchange="updateShip(this)"/> <span>JNE YES <em>Rp 25.000</em></span></label>
+      <label class="ship-opt"><input type="radio" name="ship" value="8000" onchange="updateShip(this)"/> <span>SiCepat <em>Rp 8.000</em></span></label>
+      <label class="ship-opt"><input type="radio" name="ship" value="0" onchange="updateShip(this)"/> <span>Ambil di Toko <em>Gratis</em></span></label>
+    </div>
+    <div class="cart-grand">
+      <span data-i18n="total">Total</span>
+      <span id="cart-grand-price" class="grand-amt">Rp 0</span>
+    </div>
+    <button class="btn-solid full-w" onclick="checkout()" data-i18n="checkout">Lanjut Pembayaran</button>
+  </div>
+</aside>
+
+<!-- Wishlist Drawer -->
+<div id="wish-backdrop" class="drawer-backdrop" onclick="closeWish()"></div>
+<aside id="wish-drawer">
+  <div class="drawer-head">
+    <h3 data-i18n="wish_title">Wishlist</h3>
+    <button onclick="closeWish()"><i class="fas fa-xmark"></i></button>
+  </div>
+  <div id="wish-items" class="cart-items"></div>
+  <div id="wish-empty" class="cart-empty">
+    <i class="fas fa-heart"></i>
+    <p data-i18n="wish_empty">Wishlist masih kosong</p>
+  </div>
+</aside>
+
+<!-- Product Detail Modal -->
+<div id="modal-product" class="modal-backdrop">
+  <div class="modal-card product-modal">
+    <button class="modal-close" onclick="closeModal('modal-product')"><i class="fas fa-xmark"></i></button>
+    <div class="pmodal-grid">
+      <div class="pmodal-img" id="pmodal-img">👟</div>
+      <div class="pmodal-info">
+        <span class="pmodal-brand" id="pmodal-brand">NIKE</span>
+        <h2 class="pmodal-name" id="pmodal-name">Air Max 270</h2>
+        <div class="pmodal-rating" id="pmodal-rating">★★★★★ <span>(128 ulasan)</span></div>
+        <div class="pmodal-price" id="pmodal-price">Rp 1.600.000</div>
+        <p class="pmodal-desc" id="pmodal-desc">Sepatu lifestyle ikonik dengan teknologi Air Max terbesar yang pernah ada di heel unit, memberikan kenyamanan sepanjang hari.</p>
+        <div class="size-wrap">
+          <p class="size-label" data-i18n="choose_size">Pilih Ukuran</p>
+          <div class="size-grid" id="pmodal-sizes"></div>
+        </div>
+        <div class="pmodal-actions">
+          <button class="btn-solid flex-1" onclick="addFromModal()" data-i18n="add_cart">Tambah ke Keranjang</button>
+          <button class="btn-wish-modal" id="pmodal-wish-btn" onclick="toggleWishModal()"><i class="fas fa-heart"></i></button>
+        </div>
+        <div class="pmodal-meta">
+          <span><i class="fas fa-shield-check"></i> <span data-i18n="original">100% Original</span></span>
+          <span><i class="fas fa-rotate-left"></i> <span data-i18n="returns">30 Hari Retur</span></span>
+          <span><i class="fas fa-truck-fast"></i> <span data-i18n="free_ship">Gratis Ongkir</span></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Checkout Modal -->
+<div id="modal-checkout" class="modal-backdrop">
+  <div class="modal-card checkout-card">
+    <button class="modal-close" onclick="closeModal('modal-checkout')"><i class="fas fa-xmark"></i></button>
+    <h2 class="checkout-title" data-i18n="payment_title">Pembayaran</h2>
+    <div class="checkout-steps">
+      <div class="cstep active" id="cstep-1">
+        <div class="step-num">1</div>
+        <span data-i18n="address">Alamat</span>
+      </div>
+      <div class="step-line"></div>
+      <div class="cstep" id="cstep-2">
+        <div class="step-num">2</div>
+        <span data-i18n="payment">Pembayaran</span>
+      </div>
+      <div class="step-line"></div>
+      <div class="cstep" id="cstep-3">
+        <div class="step-num">3</div>
+        <span data-i18n="confirm">Konfirmasi</span>
+      </div>
+    </div>
+
+    <div id="co-step-1">
+      <div class="field-group"><label data-i18n="fullname">Nama Penerima</label><input type="text" placeholder="Nama lengkap"/></div>
+      <div class="field-group"><label data-i18n="phone">No. HP</label><input type="text" placeholder="+62..."/></div>
+      <div class="field-group"><label data-i18n="address_full">Alamat Lengkap</label><textarea rows="3" placeholder="Jl. ..."></textarea></div>
+      <div class="field-row">
+        <div class="field-group"><label data-i18n="city">Kota</label><input type="text" placeholder="Jakarta"/></div>
+        <div class="field-group"><label data-i18n="zip">Kode Pos</label><input type="text" placeholder="12345"/></div>
+      </div>
+      <button class="btn-solid full-w mt-16" onclick="coNext(2)" data-i18n="next">Lanjut</button>
+    </div>
+
+    <div id="co-step-2" class="hidden">
+      <p class="pay-label" data-i18n="choose_payment">Pilih Metode Pembayaran</p>
+      <div class="pay-methods">
+        <label class="pay-opt"><input type="radio" name="pay" value="gopay" checked/><span class="pay-logo">💚</span><span>GoPay</span></label>
+        <label class="pay-opt"><input type="radio" name="pay" value="ovo"/><span class="pay-logo">💜</span><span>OVO</span></label>
+        <label class="pay-opt"><input type="radio" name="pay" value="dana"/><span class="pay-logo">💙</span><span>DANA</span></label>
+        <label class="pay-opt"><input type="radio" name="pay" value="bca"/><span class="pay-logo">🏦</span><span>BCA Virtual Account</span></label>
+        <label class="pay-opt"><input type="radio" name="pay" value="mandiri"/><span class="pay-logo">🏦</span><span>Mandiri VA</span></label>
+        <label class="pay-opt"><input type="radio" name="pay" value="qris"/><span class="pay-logo">📱</span><span>QRIS</span></label>
+        <label class="pay-opt"><input type="radio" name="pay" value="cc"/><span class="pay-logo">💳</span><span>Kartu Kredit</span></label>
+        <label class="pay-opt"><input type="radio" name="pay" value="cod"/><span class="pay-logo">💵</span><span>COD</span></label>
+      </div>
+      <div class="co-summary">
+        <div class="co-row"><span data-i18n="subtotal">Subtotal</span><span id="co-sub">Rp 0</span></div>
+        <div class="co-row"><span data-i18n="shipping">Ongkir</span><span id="co-ship">Rp 15.000</span></div>
+        <div class="co-row total-row"><span data-i18n="total">Total</span><span id="co-total">Rp 0</span></div>
+      </div>
+      <div class="co-btns">
+        <button class="btn-outline" onclick="coNext(1)" data-i18n="back">Kembali</button>
+        <button class="btn-solid" onclick="coNext(3)" data-i18n="pay">Bayar Sekarang</button>
+      </div>
+    </div>
+
+    <div id="co-step-3" class="hidden">
+      <div class="co-success">
+        <div class="success-icon"><i class="fas fa-circle-check"></i></div>
+        <h3 data-i18n="order_success">Pesanan Berhasil!</h3>
+        <p data-i18n="order_desc">Terima kasih telah berbelanja di SOLÉ. Konfirmasi pesanan dikirim ke email kamu.</p>
+        <p class="order-id">Order #<span id="order-num">SL-20260305-8472</span></p>
+        <button class="btn-solid mt-16" onclick="closeModal('modal-checkout')" data-i18n="continue_shop">Lanjut Belanja</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Live Chat -->
+<div id="chat-bubble" onclick="toggleChat()">
+  <i class="fas fa-comment-dots"></i>
+  <span class="chat-badge">1</span>
+</div>
+<div id="chat-box" class="hidden">
+  <div class="chat-head">
+    <div class="chat-agent"><div class="agent-dot"></div><div><strong>SOLÉ Support</strong><small data-i18n="online">Online sekarang</small></div></div>
+    <button onclick="toggleChat()"><i class="fas fa-xmark"></i></button>
+  </div>
+  <div class="chat-msgs" id="chat-msgs">
+    <div class="chat-msg agent-msg">
+      <div class="msg-bubble" data-i18n="chat_greet">Halo! 👋 Ada yang bisa kami bantu hari ini?</div>
+    </div>
+  </div>
+  <div class="chat-input-wrap">
+    <input type="text" id="chat-input" placeholder="Ketik pesan..." onkeypress="if(event.key==='Enter')sendChat()"/>
+    <button onclick="sendChat()"><i class="fas fa-paper-plane"></i></button>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+     HEADER
+════════════════════════════════════ -->
+<header id="site-header">
+  <div class="header-inner">
+    <!-- Left Nav -->
+    <nav class="nav-left">
+      <a href="#home" class="nav-link" data-i18n="nav_home">Beranda</a>
+      <a href="#about" class="nav-link" data-i18n="nav_about">Tentang</a>
+    </nav>
+
+    <!-- Logo -->
+    <a href="#home" class="site-logo">SOLÉ</a>
+
+    <!-- Right Nav -->
+    <nav class="nav-right-group">
+      <a href="#products" class="nav-link" data-i18n="nav_products">Produk</a>
+      <a href="#contact" class="nav-link" data-i18n="nav_contact">Kontak</a>
+    </nav>
+
+    <!-- Actions -->
+    <div class="header-actions">
+      <!-- Search -->
+      <div class="search-wrap" id="search-wrap">
+        <input type="text" id="search-input" placeholder="Cari sepatu..." oninput="liveSearch(this.value)" onkeypress="if(event.key==='Enter')submitSearch()"/>
+        <button class="search-go" onclick="submitSearch()"><i class="fas fa-arrow-right"></i></button>
+        <div id="search-dropdown" class="search-dropdown hidden"></div>
+      </div>
+      <button class="icon-btn search-toggle" onclick="toggleSearch()" aria-label="Search"><i class="fas fa-magnifying-glass"></i></button>
+
+      <!-- Lang -->
+      <div class="lang-drop-wrap">
+        <button class="icon-btn" onclick="toggleLangDrop()"><i class="fas fa-globe"></i></button>
+        <div id="lang-drop" class="lang-drop hidden">
+          <button onclick="switchLang('id',this)">🇮🇩 Indonesia</button>
+          <button onclick="switchLang('en',this)">🇺🇸 English</button>
+        </div>
+      </div>
+
+      <!-- Auth -->
+      <button class="icon-btn" id="auth-btn" onclick="openAuth()" aria-label="Account"><i class="fas fa-user"></i></button>
+
+      <!-- Wishlist -->
+      <button class="icon-btn pos-rel" onclick="openWish()" aria-label="Wishlist">
+        <i class="fas fa-heart"></i>
+        <span class="badge-count" id="wish-count">0</span>
+      </button>
+
+      <!-- Cart -->
+      <button class="icon-btn pos-rel" onclick="openCart()" aria-label="Cart">
+        <i class="fas fa-bag-shopping"></i>
+        <span class="badge-count" id="cart-count">0</span>
+      </button>
+
+      <!-- Hamburger -->
+      <button class="icon-btn hamburger" id="hamburger" onclick="toggleMobileMenu()" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile Menu -->
+  <div id="mobile-menu" class="mobile-menu hidden">
+    <a href="#home" onclick="closeMobileMenu()" data-i18n="nav_home">Beranda</a>
+    <a href="#about" onclick="closeMobileMenu()" data-i18n="nav_about">Tentang</a>
+    <a href="#products" onclick="closeMobileMenu()" data-i18n="nav_products">Produk</a>
+    <a href="#contact" onclick="closeMobileMenu()" data-i18n="nav_contact">Kontak</a>
+    <div class="mob-lang">
+      <button onclick="switchLang('id')">🇮🇩 ID</button>
+      <button onclick="switchLang('en')">🇺🇸 EN</button>
+    </div>
+  </div>
+</header>
+
+<!-- ════════════════════════════════════
+     HERO
+════════════════════════════════════ -->
+<section id="home" class="hero">
+  <div class="hero-left">
+    <div class="hero-eyebrow reveal" data-i18n="hero_eyebrow">Koleksi Baru — Musim Semi 2026</div>
+    <h1 class="hero-title reveal">
+      <span data-i18n="hero_line1">Setiap</span><br/>
+      <em data-i18n="hero_line2">Langkah</em><br/>
+      <span data-i18n="hero_line3">Bercerita</span>
+    </h1>
+    <p class="hero-sub reveal" data-i18n="hero_sub">Koleksi sepatu premium dari 50+ brand global. Temukan gaya yang berbicara tentang siapa kamu.</p>
+    <div class="hero-ctas reveal">
+      <a href="#products" class="btn-solid" data-i18n="shop_now">Belanja Sekarang</a>
+      <a href="#about" class="btn-text" data-i18n="learn_more">Pelajari Lebih <i class="fas fa-arrow-right"></i></a>
+    </div>
+    <div class="hero-numbers reveal">
+      <div class="hn-item"><strong>50<span>+</span></strong><small data-i18n="brands">Brand</small></div>
+      <div class="hn-div"></div>
+      <div class="hn-item"><strong>12K<span>+</span></strong><small data-i18n="customers">Pelanggan</small></div>
+      <div class="hn-div"></div>
+      <div class="hn-item"><strong>4.9<span>★</span></strong><small data-i18n="rating">Rating</small></div>
+    </div>
+  </div>
+
+  <div class="hero-right">
+    <div class="hero-shape"></div>
+    <div class="hero-shoe-wrap">
+      <div class="shoe-card featured-shoe reveal-right">
+        <div class="shoe-emoji">👟</div>
+        <div class="shoe-tag-wrap">
+          <div class="shoe-tag" data-i18n="best_seller">Best Seller</div>
+        </div>
+        <div class="shoe-card-info">
+          <span>Nike Air Max 270</span>
+          <span>Rp 1.600.000</span>
+        </div>
+      </div>
+      <div class="float-pill pill-1 reveal-right">Nike ✓ Original</div>
+      <div class="float-pill pill-2 reveal-right">⭐ 4.9 / 5</div>
+      <div class="float-pill pill-3 reveal-right">🚚 Free Ongkir</div>
+    </div>
+  </div>
+
+  <div class="hero-scroll-hint">
+    <span data-i18n="scroll">Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-band">
+  <div class="marquee-inner">
+    <span>NIKE</span><span>·</span><span>ADIDAS</span><span>·</span><span>NEW BALANCE</span><span>·</span>
+    <span>VANS</span><span>·</span><span>CONVERSE</span><span>·</span><span>PUMA</span><span>·</span>
+    <span>REEBOK</span><span>·</span><span>ASICS</span><span>·</span><span>JORDAN</span><span>·</span>
+    <span>SKECHERS</span><span>·</span><span>NIKE</span><span>·</span><span>ADIDAS</span><span>·</span>
+    <span>NEW BALANCE</span><span>·</span><span>VANS</span><span>·</span><span>CONVERSE</span><span>·</span>
+    <span>PUMA</span><span>·</span><span>REEBOK</span><span>·</span><span>ASICS</span><span>·</span>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+     ABOUT
+════════════════════════════════════ -->
+<section id="about" class="about-section">
+  <div class="container">
+    <div class="about-layout">
+      <div class="about-visual-col">
+        <div class="about-img-stack">
+          <div class="aimg aimg-main"><span>👟</span></div>
+          <div class="aimg aimg-sm1"><span>👠</span></div>
+          <div class="aimg aimg-sm2"><span>👞</span></div>
+          <div class="about-badge"><i class="fas fa-star"></i> <strong>4.9</strong> <small data-i18n="avg_rating">Rata-rata Rating</small></div>
+        </div>
+      </div>
+      <div class="about-text-col">
+        <div class="section-eyebrow reveal" data-i18n="about_tag">Tentang Kami</div>
+        <h2 class="section-title reveal" data-i18n="about_title">Kami Percaya Sepatu<br/><em>Adalah Ekspresi Diri</em></h2>
+        <p class="body-text reveal" data-i18n="about_p1">Sejak 2018, SOLÉ hadir untuk menghadirkan koleksi sepatu premium autentik dengan pengalaman berbelanja yang menyenangkan dan terpercaya di seluruh Indonesia.</p>
+        <p class="body-text reveal" data-i18n="about_p2">Kami bermitra langsung dengan distributor resmi brand global untuk memastikan setiap pasang sepatu yang kamu terima adalah 100% original dan berkualitas tinggi.</p>
+        <div class="about-pillars reveal">
+          <div class="pillar"><div class="pillar-icon"><i class="fas fa-shield-halved"></i></div><div><strong data-i18n="pillar1_title">Keaslian Dijamin</strong><p data-i18n="pillar1_desc">Setiap produk terverifikasi original</p></div></div>
+          <div class="pillar"><div class="pillar-icon"><i class="fas fa-truck-fast"></i></div><div><strong data-i18n="pillar2_title">Pengiriman Cepat</strong><p data-i18n="pillar2_desc">Sampai dalam 1–3 hari kerja</p></div></div>
+          <div class="pillar"><div class="pillar-icon"><i class="fas fa-rotate-left"></i></div><div><strong data-i18n="pillar3_title">Retur Mudah</strong><p data-i18n="pillar3_desc">30 hari tanpa pertanyaan</p></div></div>
+          <div class="pillar"><div class="pillar-icon"><i class="fas fa-headset"></i></div><div><strong data-i18n="pillar4_title">Dukungan 24/7</strong><p data-i18n="pillar4_desc">Tim kami siap membantu kapanpun</p></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════
+     PRODUCTS
+════════════════════════════════════ -->
+<section id="products" class="products-section">
+  <div class="container">
+    <div class="section-head reveal">
+      <div>
+        <div class="section-eyebrow" data-i18n="prod_tag">Katalog Produk</div>
+        <h2 class="section-title" data-i18n="prod_title">Temukan Sepatu <em>Sempurna</em></h2>
+      </div>
+      <div class="prod-head-right">
+        <div class="sort-wrap">
+          <select id="sort-select" onchange="sortProducts(this.value)">
+            <option value="default" data-i18n="sort_default">Terbaru</option>
+            <option value="price-asc" data-i18n="sort_price_asc">Harga: Rendah ke Tinggi</option>
+            <option value="price-desc" data-i18n="sort_price_desc">Harga: Tinggi ke Rendah</option>
+            <option value="rating" data-i18n="sort_rating">Rating Tertinggi</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filter Tabs -->
+    <div class="filter-bar reveal">
+      <button class="filter-pill active" onclick="filterBy('all',this)" data-i18n="all">Semua</button>
+      <button class="filter-pill" onclick="filterBy('nike',this)">Nike</button>
+      <button class="filter-pill" onclick="filterBy('adidas',this)">Adidas</button>
+      <button class="filter-pill" onclick="filterBy('newbalance',this)">New Balance</button>
+      <button class="filter-pill" onclick="filterBy('vans',this)">Vans</button>
+      <button class="filter-pill" onclick="filterBy('converse',this)">Converse</button>
+      <button class="filter-pill" onclick="filterBy('puma',this)">Puma</button>
+    </div>
+
+    <!-- Product Grid -->
+    <div class="product-grid" id="product-grid"></div>
+
+    <div class="load-more-wrap reveal">
+      <button class="btn-outline" onclick="loadMore()" id="load-more-btn" data-i18n="load_more">Muat Lebih Banyak</button>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════
+     FEATURES STRIP
+════════════════════════════════════ -->
+<section class="features-strip">
+  <div class="container">
+    <div class="features-grid">
+      <div class="feat-item reveal">
+        <i class="fas fa-truck-fast"></i>
+        <div><strong data-i18n="feat1_t">Gratis Ongkir</strong><small data-i18n="feat1_d">Min. pembelian Rp 500.000</small></div>
+      </div>
+      <div class="feat-item reveal">
+        <i class="fas fa-shield-check"></i>
+        <div><strong data-i18n="feat2_t">100% Original</strong><small data-i18n="feat2_d">Semua produk terverifikasi</small></div>
+      </div>
+      <div class="feat-item reveal">
+        <i class="fas fa-rotate-left"></i>
+        <div><strong data-i18n="feat3_t">Retur 30 Hari</strong><small data-i18n="feat3_d">Tanpa pertanyaan</small></div>
+      </div>
+      <div class="feat-item reveal">
+        <i class="fas fa-lock"></i>
+        <div><strong data-i18n="feat4_t">Pembayaran Aman</strong><small data-i18n="feat4_d">Enkripsi SSL 256-bit</small></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════
+     CONTACT
+════════════════════════════════════ -->
+<section id="contact" class="contact-section">
+  <div class="container">
+    <div class="contact-grid">
+      <div class="contact-info">
+        <div class="section-eyebrow reveal" data-i18n="contact_tag">Kontak</div>
+        <h2 class="section-title reveal" data-i18n="contact_title">Ada <em>Pertanyaan</em>?<br/>Kami Siap Membantu</h2>
+        <div class="contact-details reveal">
+          <div class="cd-item"><i class="fas fa-location-dot"></i><span>Jl. Sudirman No. 12, Jakarta Pusat 10220</span></div>
+          <div class="cd-item"><i class="fas fa-envelope"></i><span>hello@sole.id</span></div>
+          <div class="cd-item"><i class="fab fa-whatsapp"></i><span>+62 812-3456-7890</span></div>
+          <div class="cd-item"><i class="fas fa-clock"></i><span data-i18n="hours">Senin–Sabtu, 09.00–21.00 WIB</span></div>
+        </div>
+        <div class="contact-socials reveal">
+          <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+          <a href="#" aria-label="TikTok"><i class="fab fa-tiktok"></i></a>
+          <a href="#" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
+          <a href="#" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
+        </div>
+      </div>
+      <div class="contact-form-wrap reveal">
+        <div class="field-group"><label data-i18n="fullname">Nama Lengkap</label><input type="text" placeholder="Nama kamu"/></div>
+        <div class="field-group"><label data-i18n="email">Email</label><input type="email" placeholder="email@kamu.com"/></div>
+        <div class="field-group"><label data-i18n="subject">Subjek</label>
+          <select>
+            <option data-i18n="subj1">Pertanyaan Produk</option>
+            <option data-i18n="subj2">Status Pesanan</option>
+            <option data-i18n="subj3">Retur & Refund</option>
+            <option data-i18n="subj4">Lainnya</option>
+          </select>
+        </div>
+        <div class="field-group"><label data-i18n="message">Pesan</label><textarea rows="4" placeholder="Tulis pesanmu di sini..."></textarea></div>
+        <button class="btn-solid full-w" onclick="sendContact()" data-i18n="send_msg">Kirim Pesan</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════
+     FOOTER
+════════════════════════════════════ -->
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-top">
+      <div class="footer-brand-col">
+        <div class="footer-logo">SOLÉ</div>
+        <p data-i18n="footer_desc">Toko sepatu premium Indonesia. Gaya, kualitas, dan kenyamanan dalam setiap langkah.</p>
+        <div class="footer-socials">
+          <a href="#"><i class="fab fa-instagram"></i></a>
+          <a href="#"><i class="fab fa-tiktok"></i></a>
+          <a href="#"><i class="fab fa-youtube"></i></a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4 data-i18n="footer_shop">Belanja</h4>
+        <ul>
+          <li><a href="#" data-i18n="new_arrivals">Produk Terbaru</a></li>
+          <li><a href="#" data-i18n="best_sellers">Best Sellers</a></li>
+          <li><a href="#" data-i18n="sale">Sale</a></li>
+          <li><a href="#" data-i18n="brands">Brand</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4 data-i18n="footer_help">Bantuan</h4>
+        <ul>
+          <li><a href="#" data-i18n="faq">FAQ</a></li>
+          <li><a href="#" data-i18n="shipping_info">Info Pengiriman</a></li>
+          <li><a href="#" data-i18n="returns_pol">Kebijakan Retur</a></li>
+          <li><a href="#" data-i18n="size_guide">Panduan Ukuran</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4 data-i18n="footer_newsletter">Newsletter</h4>
+        <p data-i18n="newsletter_desc">Dapatkan info produk terbaru dan penawaran eksklusif.</p>
+        <div class="newsletter-wrap">
+          <input type="email" placeholder="email@kamu.com"/>
+          <button onclick="subscribeNewsletter()"><i class="fas fa-arrow-right"></i></button>
+        </div>
+        <div class="pay-icons">
+          <span title="GoPay">💚</span>
+          <span title="OVO">💜</span>
+          <span title="DANA">💙</span>
+          <span title="QRIS">📱</span>
+          <span title="Kartu Kredit">💳</span>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2026 SOLÉ Premium Footwear. All rights reserved.</p>
+      <div class="footer-legal">
+        <a href="#" data-i18n="privacy">Privasi</a>
+        <a href="#" data-i18n="terms">Syarat</a>
+        <a href="#" data-i18n="cookies">Cookie</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="sole-app.js"></script>
+</body>
+</html>
